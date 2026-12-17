@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCRIM</title>
+<meta name="description" content="The SCRIM API: OpenAI and Anthropic formats, private and anonymous tiers, receipts, attestation, keys, memory and reserves.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top solid">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 6c0 7 1.5 15 0 21M13 6c0 7 1 15 0 21M19 6c0 7-1 15 0 21M24 6c0 7-1.5 15 0 21" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg>SCRIM</a>
+  <nav><a href="#quick">Quick start</a><a href="#tiers">Tiers</a><a href="#receipts">Receipts</a><a href="#keys">Keys</a><a href="#errors">Errors</a><a href="/token">Reserves</a><a class="ghlink" hidden target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="btn ink small" href="/app">Get a key</a>
+</header>
+<main class="page">
+<h1>The API, <em>behind the curtain.</em></h1>
+<p class="intro">One base URL for every model. It speaks the OpenAI Chat Completions format and the Anthropic Messages format, so existing SDKs work by changing the base URL and the key.</p>
+
+<h2 id="quick">Quick start</h2>
+<table><tr><th>Base URL</th><td><code class="origin">https://scrimelysium.xyz</code><code>/v1</code></td></tr><tr><th>Auth</th><td><code>Authorization: Bearer srk_…</code> or <code>x-api-key: srk_…</code></td></tr><tr><th>Billing</th><td>Credits, 1 credit = $1. Upstream price + 20% (private) or + 15% (anonymous)</td></tr></table>
+<pre>curl <span class="origin">https://scrimelysium.xyz</span>/v1/chat/completions \
+  -H "Authorization: Bearer $SCRIM_KEY" -H "content-type: application/json" \
+  -d '{"model":"auto","messages":[{"role":"user","content":"Hello from nowhere"}]}'</pre>
+<p>Every response carries a <code>scrim</code> object: the receipt id, the credits charged, the model, the tier and, for <code>auto</code>, why the router picked it.</p>
+
+<h3>Routes</h3>
+<table>
+<tr><th>Method</th><th>Path</th><th>What it does</th></tr>
+<tr><td>POST</td><td>/v1/chat/completions</td><td>OpenAI format. <code>stream: true</code> streams Server-Sent Events</td></tr>
+<tr><td>POST</td><td>/v1/messages</td><td>Anthropic format, with streaming events</td></tr>
+<tr><td>GET</td><td>/v1/models</td><td>Every model, its tier, context and price per million tokens with the fee in</td></tr>
+<tr><td>GET</td><td>/v1/receipts/{id}</td><td>A receipt with its Merkle proof and the receipt key</td></tr>
+<tr><td>GET</td><td>/v1/attestation/{id}</td><td>The enclave's attestation report for a private call, and its signature over the answer</td></tr>
+<tr><td>GET</td><td>/v1/reserves</td><td>The reserve wallet's balances read from Elysium, and what it owes</td></tr>
+<tr><td>GET</td><td>/v1/keys/self</td><td>The calling key's limits and spend</td></tr>
+<tr><td>GET · POST · DELETE</td><td>/v1/memory</td><td>Private memory facts (read only by private models)</td></tr>
+</table>
+
+<h2 id="tiers">Models and tiers</h2>
+<p><b>Private</b> model ids start with <code>tee/</code>. They run on GPUs inside a trusted execution environment. <b>Anonymous</b> ids are the lab's own (<code>anthropic/…</code>, <code>openai/…</code>, <code>google/…</code>) and are called from our account with zero-data-retention routing.</p>
+<table><tr><th>model</th><th>What happens</th></tr><tr><td><code>auto</code></td><td>The router reads the prompt. Personal prompts go private. Hard prompts go to a strong model, light prompts to a fast one</td></tr><tr><td><code>auto:private</code></td><td>The router picks, but only among private models</td></tr><tr><td><code>"private": true</code></td><td>Refuses any model that is not private</td></tr><tr><td><code>"memory": false</code></td><td>Skips your memory facts for this call</td></tr></table>
+
+<h2 id="receipts">Receipts and the challenge window</h2>
+<p>A receipt is the SHA-256 of these fields joined with <code>|</code>: <code>id|wallet|model|tier|prompt|response|tin|tout|micro|ts</code>, where <code>prompt</code> and <code>response</code> are themselves SHA-256 hashes. The leaf is signed with our ed25519 receipt key (published at <code>/api/config</code> as <code>receiptKey</code>).</p>
+<p>Every minute, that minute's leaves are sorted by id and hashed pairwise (smaller hash first) into a root. The root is written to Elysium as the calldata of a zero-value transaction from the reserve to itself: <code>scrim:receipts:v1:{minute}:{root}</code>. To check a receipt, recompute the leaf, walk <code>path</code> to <code>root</code>, and find the root in the transaction.</p>
+<pre>leaf = sha256(fields.join('|'))
+for sibling in path: leaf = sha256(min(leaf, sibling) + max(leaf, sibling))
+assert leaf == root</pre>
+<p>Charges are held for 24 hours. Inside the window the wallet can challenge a receipt and the charge returns (five a day). After it, the charge settles.</p>
+
+<h2 id="keys">Keys</h2>
+<p>Keys are made in the app. You set a name, a total budget, a daily cap, calls per minute, a model list and an expiry. Your wallet signs those terms, and the server stores the signature next to the key. A call past any limit is refused before it reaches a model and costs nothing. A model list entry can be an id, <code>private</code>, <code>anonymous</code> or a prefix such as <code>anthropic/*</code>.</p>
+
+<h2 id="errors">Errors</h2>
+<table><tr><th>Status</th><th>Meaning</th></tr><tr><td>400</td><td>Bad request: no messages, or a non-private model with <code>private: true</code></td></tr><tr><td>401</td><td>Missing, unknown or expired key</td></tr><tr><td>402</td><td>Not enough credits, or the key's budget or daily cap is reached</td></tr><tr><td>403</td><td>The key is stopped or may not use that model</td></tr><tr><td>404</td><td>Unknown model or receipt</td></tr><tr><td>429</td><td>The key's calls per minute</td></tr><tr><td>503</td><td>The model did not answer. Nothing is charged</td></tr></table>
+<p>Errors look like <code>{"error": {"message": "…", "status": 402}}</code>.</p>
+</main>
+<footer class="foot"><div class="brand big">SCRIM</div><p>Ask behind the curtain.</p><nav><a href="/app">App</a><a href="/">Home</a><a href="/token">Token &amp; reserves</a><a class="xlink" hidden target="_blank" rel="noopener">X</a></nav></footer>
+<script type="module" src="/docs.js"></script>
+</body>
+</html>

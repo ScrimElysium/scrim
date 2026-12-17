@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCRIM</title>
+<meta name="description" content="$SCRIM and the SCRIM reserve, read live from Elysium.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top solid">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 6c0 7 1.5 15 0 21M13 6c0 7 1 15 0 21M19 6c0 7-1 15 0 21M24 6c0 7-1.5 15 0 21" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg>SCRIM</a>
+  <nav><a href="/docs">API</a><a class="xlink" hidden target="_blank" rel="noopener">X</a><a class="ghlink" hidden target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="btn ink small" href="/app">Open the app</a>
+</header>
+<main class="page">
+<h1><em class="tk">$SCRIM</em> &amp; the reserve.</h1>
+<p class="intro">Credits are owed to the people who bought them. This page reads the reserve wallet straight from the chain and puts it next to what is owed.</p>
+<div class="figs"><div><span>Owed in credits</span><b id="owed">—</b></div><div><span id="stl">Stable in reserve</span><b id="stable">—</b></div><div><span id="ntl">Native in reserve</span><b id="native">—</b></div><div><span>Backing</span><b id="backing">—</b></div></div>
+<p class="mute" id="rmeta">Reading the reserve…</p>
+
+<h2>What the token does</h2>
+<table>
+<tr><th>Use</th><th>How it works</th></tr>
+<tr><td>Pay</td><td>Top up credits with the token, priced at the lower of spot and the 30-minute average. Those tokens go to the reserve and are held there.</td></tr>
+<tr><td>Hold</td><td>A wallet holding <b id="ph">1,000,000</b> tokens gets <b id="pm">5</b> credits a month, spent before its balance. The balance is read from the chain on use. Nothing is locked or sent.</td></tr>
+<tr><td>Redeem</td><td>Credits bought with the token redeem in the token, at the price paid.</td></tr>
+</table>
+<h3>Contract</h3>
+<p><code id="ca">Not live yet</code></p>
+
+<h2>Usage</h2>
+<div class="figs"><div><span>Calls</span><b id="calls">0</b></div><div><span>Private calls</span><b id="pc">0</b></div><div><span>Tokens served</span><b id="toks">0</b></div><div><span>Roots sealed</span><b id="roots">0</b></div></div>
+</main>
+<footer class="foot"><div class="brand big">SCRIM</div><p>Ask behind the curtain.</p><nav><a href="/app">App</a><a href="/">Home</a><a href="/docs">API</a></nav></footer>
+<script type="module" src="/token.js"></script>
+</body>
+</html>

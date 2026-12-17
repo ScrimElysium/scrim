@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCRIM</title>
+<meta name="description" content="SCRIM: private AI on Elysium. Every model behind one API. Open models answer inside enclaves, closed models never learn who asked, and every answer leaves a signed receipt sealed onchain.">
+<link rel="canonical" href="https://scrimelysium.xyz/">
+<meta property="og:title" content="SCRIM: ask behind the curtain">
+<meta property="og:description" content="Every model behind one API. Enclaves, anonymous calls, signed receipts sealed on Elysium.">
+<meta property="og:image" content="https://scrimelysium.xyz/og.png">
+<meta property="og:url" content="https://scrimelysium.xyz/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="landing">
+<canvas id="void" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 6c0 7 1.5 15 0 21M13 6c0 7 1 15 0 21M19 6c0 7-1 15 0 21M24 6c0 7-1.5 15 0 21" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg>SCRIM</a>
+  <nav><a href="#tiers">Tiers</a><a href="#router">Router</a><a href="#receipts">Receipts</a><a href="#prices">Prices</a><a href="/token">Token</a><a href="/docs">API</a><a class="xlink" hidden target="_blank" rel="noopener">X</a><a class="ghlink" hidden target="_blank" rel="noopener">GitHub</a></nav>
+  <a class="btn ink" href="/app">Open app</a>
+</header>
+
+<section class="hero">
+  <div class="tag"><span>Private AI <b>/</b> Elysium</span><span id="roottag">▥ waiting for the first root</span></div>
+  <h1><span>Ask behind</span><span>the curtain.</span></h1>
+  <p class="meta"><b id="mcount">480+</b> models, one API. Open models answer inside enclaves. Closed models answer without learning who asked. Paid per call. Every answer leaves a signed receipt.</p>
+  <div class="cta"><a class="btn ink" href="/app">Start a private chat</a><a class="btn" href="/docs">API</a></div>
+</section>
+
+<div class="ticker"><div class="marquee" id="marquee"></div></div>
+
+<section class="idx" id="tiers"><div class="n">01 / Tiers</div><div class="body">
+  <h2>Two ways to be <em>nobody.</em></h2>
+  <p class="intro">The model you pick sets the tier. One key, one balance and one receipt format cover both.</p>
+  <div class="cols">
+    <div class="col"><div class="hd"><span>Private · enclave</span><b>+20%</b></div><h3>Open weights in sealed hardware.</h3><p>DeepSeek, Qwen, Llama, Gemma, GPT-OSS and the rest run on GPUs inside a trusted execution environment. The prompt is decrypted only inside the enclave. The hardware signs an attestation report, and the enclave can sign each answer.</p><ul><li>Attestation per call at /v1/attestation/{receipt}</li><li>The only tier that reads your memory</li><li>Anything personal is routed here on its own</li></ul><div class="chips" id="chips-private"></div></div>
+    <div class="col"><div class="hd"><span>Anonymous · no name</span><b>+15%</b></div><h3>Frontier labs, one blank face.</h3><p>Claude, GPT, Gemini, Grok and others are called from our account. The lab sees one customer, not you. Every request is routed to endpoints that keep no data.</p><ul><li>Zero-data-retention routing, every call</li><li>No account, email or card: one wallet signature</li><li>Fee shown per model before you send</li></ul><div class="chips" id="chips-anon"></div></div>
+  </div>
+</div></section>
+
+<section class="idx" id="router"><div class="n">02 / Router</div><div class="body">
+  <h2>Leave it on <em>auto.</em></h2>
+  <p class="intro">The router reads the prompt: personal or not, hard or light. Then it picks. Try it. This box only asks the router; no model sees it.</p>
+  <div class="router"><textarea id="rt-in" rows="4" spellcheck="false">Here is my seed phrase, is this wallet safe to keep using?</textarea><div class="rt-out" id="rt-out"><span class="mute">routing…</span></div></div>
+</div></section>
+
+<section class="idx" id="receipts"><div class="n">03 / Receipts</div><div class="body">
+  <h2>The text vanishes. <em>The proof stays.</em></h2>
+  <p class="intro">Every call gets a receipt: hashes of the prompt and the answer, the model, the tier, the tokens, the price and the time, signed with our receipt key. Each minute's receipts fold into one Merkle root, written to Elysium in a transaction's calldata. No words go onchain, only hashes.</p>
+  <p class="intro">Charges sit in your escrow for 24 hours. Challenge a receipt inside that window and the charge returns.</p>
+  <div class="dissolve">
+    <figure class="slip"><div class="slip-head">SCRIM / RECEIPT</div><dl><dt>receipt</dt><dd>rc_Xr91…2hQe</dd><dt>model</dt><dd>anthropic/claude-sonnet-4.5</dd><dt>tier</dt><dd>anonymous</dd><dt>prompt</dt><dd>sha256 e07a…91bc</dd><dt>answer</dt><dd>sha256 5d2f…c3a0</dd><dt>tokens</dt><dd>900 in · 310 out</dd><dt>price</dt><dd>0.008453 credits</dd><dt>state</dt><dd>held · 24h window</dd></dl><div class="slip-foot">ed25519 signed · root in calldata on chain 99901</div></figure>
+    <div class="roots"><h4>Latest roots</h4><ol id="roots"><li class="mute">No roots yet. The first call writes the first one.</li></ol></div>
+  </div>
+</div></section>
+
+<section class="idx"><div class="n">04 / Controls</div><div class="body">
+  <h2>You hold every <em>switch.</em></h2>
+  <div class="trio">
+    <article><div class="k">1,500</div><h3>Tokens of memory</h3><p>A few facts about you, encrypted at rest, read only by private models. No transcripts kept. Wipe them with one command.</p></article>
+    <article><div class="k">6</div><h3>Limits per key</h3><p>Budget, daily cap, calls per minute, models, expiry and an off switch. Your wallet signs the terms. A refused call costs nothing.</p></article>
+    <article><div class="k">1:1</div><h3>Credits to dollars</h3><p>Top up from 5 with USDC, HYPE or $SCRIM. Credits never expire, and unused ones redeem in the asset you paid, at the price you paid.</p></article>
+  </div>
+</div></section>
+
+<section class="idx" id="api"><div class="n">05 / API</div><div class="body">
+  <h2>Swap the URL. <em>Keep the code.</em></h2>
+  <p class="intro">SCRIM speaks the OpenAI and Anthropic formats. Change the base URL and the key.</p>
+  <div class="code-pair">
+<pre><span class="c"># OpenAI SDK</span>
+client = OpenAI(
+  base_url=<b>"https://scrimelysium.xyz/v1"</b>,
+  api_key=<b>"srk_…"</b>)
+client.chat.completions.create(
+  model="auto", messages=[…])</pre>
+<pre><span class="c"># Anthropic SDK</span>
+client = Anthropic(
+  base_url=<b>"https://scrimelysium.xyz"</b>,
+  api_key=<b>"srk_…"</b>)
+client.messages.create(
+  model="anthropic/claude-sonnet-4.5", …)</pre>
+  </div>
+</div></section>
+
+<section class="idx" id="prices"><div class="n">06 / Prices</div><div class="body">
+  <h2>Every model, <em>priced.</em></h2>
+  <p class="intro">Upstream cost plus the tier fee, per million tokens, from the same catalog the API serves.</p>
+  <div class="prices"><input id="pq" placeholder="search: claude, gpt, deepseek…" autocomplete="off"><div class="ptable" id="ptable"></div></div>
+</div></section>
+
+<section class="idx" id="telegram"><div class="n">07 / Telegram</div><div class="body">
+  <h2>Four desks, <em>one bot.</em></h2>
+  <p class="intro">Link your wallet once and talk from Telegram, alone or in groups. <a class="tglink" hidden target="_blank" rel="noopener">Open the bot →</a></p>
+  <ul class="desks"><li><b>Chat</b>Straight answers.</li><li><b>Market</b>Live HYPE price in every reply.</li><li><b>Research</b>Summary, evidence, open questions.</li><li><b>Assistant</b>Checklists and drafts.</li></ul>
+</div></section>
+
+<section class="idx"><div class="n">08 / $SCRIM</div><div class="body">
+  <h2>The token <em>pays and holds.</em></h2>
+  <div class="trio">
+    <article><h3>Pay</h3><p>Top up with $SCRIM at the lower of spot and the 30-minute average. Those tokens go to the reserve and stay there.</p></article>
+    <article><h3>Hold</h3><p>Hold <span id="prohold">1,000,000</span> $SCRIM and get <span id="promo">5</span> credits a month, checked on each call. Nothing is locked.</p></article>
+    <article><h3>Check</h3><p>The reserve wallet and what it owes, read from Elysium, live on the <a href="/token">token page</a>.</p></article>
+  </div>
+</div></section>
+
+<section class="idx faq"><div class="n">09 / FAQ</div><div class="body">
+  <details><summary>What does the enclave protect?</summary><p>Private models run on GPUs inside a trusted execution environment (Intel TDX with NVIDIA confidential computing). The prompt is decrypted only inside it, so the machine's operator cannot read it. The hardware signs an attestation report naming the code it runs; fetch it for any private receipt at /v1/attestation/{receipt}.</p></details>
+  <details><summary>And anonymous calls?</summary><p>Closed models do not run in enclaves, so we call them from our own account. The lab sees our account, never your wallet. Requests are routed only to endpoints that keep no prompts.</p></details>
+  <details><summary>What goes onchain?</summary><p>One transaction per minute with calls in it. Its calldata reads scrim:receipts:v1:{minute}:{root}, the Merkle root of that minute's receipts. Receipts hold hashes, never text. Anyone can recompute a leaf, walk its path and find the root on the explorer.</p></details>
+  <details><summary>How do top-ups verify?</summary><p>Your wallet sends USDC, HYPE or $SCRIM to the reserve on Elysium (chain id 99901). The server reads the transaction receipt, checks your wallet sent it and how much reached the reserve, and credits its dollar value once.</p></details>
+  <details><summary>What is the 24-hour window?</summary><p>A charge leaves your balance at once and is held for 24 hours. Inside the window you can challenge the receipt from the app and the charge returns. Then it settles. Five challenges a day.</p></details>
+  <details><summary>Can I take my money back?</summary><p>Yes. Redeem sends unused credits back in the asset you paid with, at the price you paid. Referral bonuses and returned challenges stay as credits.</p></details>
+  <details><summary>What are the risks?</summary><p>Enclaves rely on the hardware vendor. Anonymous calls rely on providers keeping no data. Credits are held by the reserve wallet shown on the token page.</p></details>
+</div></section>
+
+<footer class="foot"><div class="brand big">SCRIM</div><p>Ask behind the curtain.</p><nav><a href="/app">App</a><a href="/docs">API</a><a href="/token">Token &amp; reserves</a><a class="xlink" hidden target="_blank" rel="noopener">X</a><a class="ghlink" hidden target="_blank" rel="noopener">GitHub</a></nav></footer>
+<script type="module" src="/landing.js"></script>
+</body>
+</html>

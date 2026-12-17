@@ -1,0 +1,9 @@
+{
+  "name": "scrim",
+  "version": "0.1.0",
+  "description": "SCRIM: private AI on Elysium. Every model behind one API, paid per call in credits, with signed receipts sealed onchain.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server/index.js", "test": "node test/run.js" }
+}
